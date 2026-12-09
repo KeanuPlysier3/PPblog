@@ -12,4 +12,4 @@ Here I keep track of my progress, the resources I used, the feedback I got, what
 
 ## Links
 - Code: [github.com/KeanuPlysier3/head2head-game](https://github.com/KeanuPlysier3/head2head-game)
-- Research and planning: [Passion Project FigJam](https://www.figma.com/board/ZEEQ1CtY8g27wNiRjtyYqW/Passion-Project)
+- Research and planning: [Passion Project FigJam](https://www.figma.com/board/ZEEQ1CtY8g27wNiRjtyYqW/Passion-Project?node-id=0-1&t=noCS3d6Q9HxQVXfX-1)

@@ -1,5 +1,7 @@
 ---
 import Base from "../layouts/baseLayout.astro";
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
 import { getCollection } from "astro:content";
 import { CATEGORIES } from "../content.config";
 import TimeTracker from "../components/TimeTracker.astro";
@@ -9,6 +11,13 @@ const posts = (await getCollection("blog")).sort(
 );
 const base = import.meta.env.BASE_URL;
 const total = posts.length;
+
+// The first image in a post becomes its cover on the feed.
+const images = import.meta.glob<{ default: ImageMetadata }>("../assets/blog/*.{webp,png,jpg,jpeg,gif}", { eager: true });
+function coverOf(body = "") {
+    const match = body.match(/\]\(\.\.\/\.\.\/assets\/blog\/([^\s)]+)\)/);
+    return match ? images[`../assets/blog/${match[1]}`]?.default : undefined;
+}
 ---
 
 <Base pageTitle="Progress">
@@ -29,20 +38,34 @@ const total = posts.length;
     <TimeTracker />
 
     <ul class="posts">
-        {posts.map((post, i) => (
-            <li class="post" data-category={post.data.category}>
-                <a href={`${base}blog/${post.id}`}>
-                    <span class="post_top">
-                        <span class={`tag tag--${post.data.category.toLowerCase()}`}>{post.data.category}</span>
-                        <span class="post_date">{post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
-                        <span class="post_no">{String(total - i).padStart(2, "0")}</span>
-                    </span>
-                    <h2 class="post_title">{post.data.title}</h2>
-                    <p class="post_desc">{post.data.description}</p>
-                    <span class="post_read">Read →</span>
-                </a>
-            </li>
-        ))}
+        {posts.map((post, i) => {
+            const cover = coverOf(post.body);
+            const no = String(total - i).padStart(2, "0");
+            const cat = post.data.category.toLowerCase();
+            return (
+                <li class={`post post--${cat}`} data-category={post.data.category}>
+                    <a href={`${base}blog/${post.id}`}>
+                        <div class="post_media">
+                            {cover ? (
+                                <Image src={cover} alt="" widths={[480, 900, 1400]} sizes="(min-width: 48rem) 50vw, 100vw" />
+                            ) : (
+                                <span class="post_poster" aria-hidden="true">{no}</span>
+                            )}
+                            <span class="post_tag">{post.data.category}</span>
+                        </div>
+                        <div class="post_body">
+                            <span class="post_meta">
+                                <span>#{no}</span>
+                                <span>{post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                            </span>
+                            <h2 class="post_title">{post.data.title}</h2>
+                            <p class="post_desc">{post.data.description}</p>
+                            <span class="post_read">Read entry <span aria-hidden="true">→</span></span>
+                        </div>
+                    </a>
+                </li>
+            );
+        })}
     </ul>
     <p class="empty hidden" id="empty">Nothing here yet.</p>
 </Base>
@@ -104,141 +127,236 @@ const total = posts.length;
     .tabs {
         display: flex;
         flex-wrap: wrap;
-        gap: 0;
-        margin-bottom: var(--space-2);
-        border-top: var(--border) solid var(--color-cream);
+        gap: 0 var(--space-2);
+        margin-bottom: var(--space-3);
         border-bottom: var(--border) solid var(--color-cream);
     }
 
     .tab {
         font-family: var(--font-display);
-        font-size: clamp(1.2rem, 1rem + 1vw, 1.75rem);
+        font-size: clamp(1.3rem, 1rem + 1.2vw, 2rem);
         text-transform: uppercase;
         line-height: 1;
-        color: var(--color-white);
+        color: var(--color-muted);
         background: none;
         border: 0;
-        padding: 0.8rem 1rem;
+        border-bottom: 6px solid transparent;
+        margin-bottom: calc(var(--border) * -1);
+        padding: 0.75rem 0 0.6rem;
         cursor: pointer;
-        transition: background-color 0.15s, color 0.15s;
+        transition: color 0.15s, border-color 0.15s;
     }
 
     .tab:hover {
-        color: var(--color-orange);
+        color: var(--color-cream);
     }
 
     .tab[aria-selected="true"] {
-        background: var(--color-cream);
-        color: var(--color-blue);
+        color: var(--color-cream);
+        border-bottom-color: var(--color-orange);
     }
 
+    /* ---- feed: photo tiles with the caption on the blue, like the "lineup" slides ---- */
     .posts {
         display: grid;
         grid-template-columns: minmax(0, 1fr);
-        gap: var(--space-1);
+        gap: var(--space-3) var(--space-2);
         list-style: none;
         padding: 0;
     }
 
-    @media (min-width: 48rem) {
+    @media (min-width: 40rem) {
         .posts {
             grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: var(--space-2) var(--space-1);
         }
+    }
 
-        .post--lead {
-            grid-column: 1 / -1;
-        }
-
-        .post--lead .post_title {
-            font-size: var(--font-size-xxl);
-        }
-
-        .post--lead .post_desc {
-            max-width: 40rem;
-            font-size: var(--font-size-lg);
+    @media (min-width: 64rem) {
+        .posts {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
         }
     }
 
     .post a {
         display: flex;
         flex-direction: column;
-        gap: var(--space-0-50);
         height: 100%;
-        padding: var(--space-1) var(--space-1) var(--space-1);
-        background: var(--color-cream);
-        color: var(--color-ink);
         text-decoration: none;
-        box-shadow: 0 0 0 transparent;
-        transition: transform 0.15s, box-shadow 0.15s;
     }
 
-    @media (min-width: 40rem) {
-        .post a {
-            padding: var(--space-2);
-        }
+    .post_media {
+        position: relative;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: var(--color-blue-deep);
     }
 
-    .post a:hover,
-    .post a:focus-visible {
-        transform: translate(-6px, -6px);
-        box-shadow: 6px 6px 0 var(--color-pink);
+    .post_media :global(img) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
     }
 
-    .post_top {
+    /* No image: a typographic poster in the category colour. */
+    .post_poster {
         display: flex;
-        align-items: center;
-        gap: var(--space-0-50) var(--space-1);
-        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: flex-end;
+        width: 100%;
+        height: 100%;
+        padding: 0 0.1em;
+        font-family: var(--font-display);
+        font-size: clamp(7rem, 4rem + 10vw, 12rem);
+        line-height: 0.78;
+        color: var(--color-blue);
+        background: var(--color-cream);
+        transition: transform 0.4s ease;
+    }
+
+    .post--development .post_poster {
+        background: var(--color-orange);
+    }
+
+    .post--feedback .post_poster {
+        background: var(--color-pink);
+        color: var(--color-cream);
+    }
+
+    .post_tag {
+        position: absolute;
+        top: 0;
+        left: 0;
+        padding: 0.35rem 0.6rem;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        background: var(--color-blue);
+        color: var(--color-white);
+    }
+
+    .post_body {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        flex: 1;
+        padding-top: var(--space-1);
+        border-top: var(--border) solid var(--color-cream);
+        margin-top: var(--space-1);
+    }
+
+    .post_meta {
+        display: flex;
+        justify-content: space-between;
         font-size: 0.75rem;
         font-weight: 700;
         letter-spacing: 0.1em;
         text-transform: uppercase;
-    }
-
-    .tag {
-        padding: 0.15rem 0.5rem;
-        color: var(--color-white);
-        background: var(--color-blue);
-    }
-
-    .tag--development {
-        background: var(--color-orange);
-        color: var(--color-ink);
-    }
-
-    .tag--feedback {
-        background: var(--color-pink);
-    }
-
-    .post_no {
-        margin-left: auto;
-        font-family: var(--font-display);
-        font-size: 1.5rem;
-        letter-spacing: 0;
-        color: var(--color-blue);
-        line-height: 1;
+        color: var(--color-muted);
     }
 
     .post_title {
         font-size: var(--font-size-xl);
-        color: var(--color-blue);
-        margin-top: var(--space-0-50);
+        color: var(--color-cream);
         text-wrap: balance;
+        transition: color 0.15s;
     }
 
     .post_desc {
-        color: var(--color-ink);
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
     }
 
     .post_read {
         margin-top: auto;
-        padding-top: var(--space-0-50);
+        padding-top: 0.4rem;
         font-size: 0.75rem;
         font-weight: 800;
         letter-spacing: 0.12em;
         text-transform: uppercase;
+        color: var(--color-orange);
+    }
+
+    .post_read span {
+        display: inline-block;
+        transition: transform 0.2s;
+    }
+
+    .post a:hover .post_media :global(img),
+    .post a:focus-visible .post_media :global(img),
+    .post a:hover .post_poster,
+    .post a:focus-visible .post_poster {
+        transform: scale(1.05);
+    }
+
+    .post a:hover .post_title,
+    .post a:focus-visible .post_title {
+        color: var(--color-orange);
+    }
+
+    .post a:hover .post_read span,
+    .post a:focus-visible .post_read span {
+        transform: translateX(6px);
+    }
+
+    /* ---- newest post: split like the "Meet the product" slide ---- */
+    .post--lead {
+        grid-column: 1 / -1;
+    }
+
+    .post--lead .post_body {
+        border-top: 0;
+        margin-top: 0;
+        padding: var(--space-2) var(--space-1);
+        background: var(--color-cream);
+        color: var(--color-ink);
+    }
+
+    .post--lead .post_title {
+        font-size: var(--font-size-xxl);
+        color: var(--color-blue);
+    }
+
+    .post--lead .post_meta {
         color: var(--color-pink);
+    }
+
+    .post--lead .post_meta span:first-child::after {
+        content: " · Latest";
+    }
+
+    .post--lead a:hover .post_title,
+    .post--lead a:focus-visible .post_title {
+        color: var(--color-pink);
+    }
+
+    .post--lead .post_read {
+        color: var(--color-blue);
+    }
+
+    @media (min-width: 48rem) {
+        .post--lead a {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+            min-height: 26rem;
+        }
+
+        .post--lead .post_media {
+            order: 2;
+            aspect-ratio: auto;
+        }
+
+        .post--lead .post_body {
+            padding: var(--space-3) var(--space-2);
+            justify-content: flex-end;
+        }
+
+        .post--lead .post_desc {
+            font-size: var(--font-size-lg);
+        }
     }
 
     .empty {
