@@ -1,4 +1,4 @@
-/* Look: the head2head pitch deck. Cobalt blue + cream, Anton for big display type, pink/orange accents. */
+/* Look: the head2head pitch deck. Cobalt blue + white, Anton for big display type, pink accents. */
 
 :root {
     --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
@@ -13,12 +13,12 @@
 
     --color-blue: #1d47e0;
     --color-blue-deep: #1638b8;
-    --color-cream: #fff4e0;
+    --color-cream: #ffffff;
     --color-white: #ffffff;
     --color-pink: #ff3d8b;
     --color-orange: #ff7a1a;
     --color-ink: #0f2a8c; /* dark blue text on cream */
-    --color-muted: #8fa6f5; /* quiet text on blue */
+    --color-muted: #b9c8ff; /* quiet text on blue */
     --color-danger: #ff3d8b;
 
     --space-0-50: 0.5rem;
@@ -124,10 +124,17 @@ h3 {
     color: var(--color-white);
 }
 
+.btn--hot:hover,
+.btn--hot:focus-visible {
+    background-color: var(--color-white);
+    border-color: var(--color-white);
+    color: var(--color-blue);
+}
+
 .btn--hot {
-    background-color: var(--color-orange);
-    border-color: var(--color-orange);
-    color: var(--color-ink);
+    background-color: var(--color-pink);
+    border-color: var(--color-pink);
+    color: var(--color-white);
 }
 
 .btn--ghost {
@@ -149,7 +156,7 @@ h3 {
 }
 
 :focus-visible {
-    outline: 3px solid var(--color-orange);
+    outline: 3px solid var(--color-pink);
     outline-offset: 2px;
 }
 
@@ -161,6 +168,7 @@ form {
 }
 
 .sheet {
+    border-radius: 1.25rem;
     background: var(--color-cream);
     color: var(--color-ink);
     padding: var(--space-2) var(--space-1);

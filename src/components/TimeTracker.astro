@@ -303,7 +303,7 @@ const json = JSON.stringify({ entries, colors: COLORS, people: AUTHORS }).replac
         font-weight: 400;
         font-size: var(--font-size-xxl);
         line-height: 1;
-        color: var(--color-orange);
+        color: var(--color-pink);
     }
 
     .time-status {
@@ -322,6 +322,7 @@ const json = JSON.stringify({ entries, colors: COLORS, people: AUTHORS }).replac
         flex-direction: column;
         gap: var(--space-0-50);
         padding: var(--space-1);
+        border-radius: 1rem;
         background: var(--color-cream);
         color: var(--color-ink);
     }
@@ -377,13 +378,15 @@ const json = JSON.stringify({ entries, colors: COLORS, people: AUTHORS }).replac
 
     .time-meter {
         height: 0.9rem;
-        background: #e6dcc6;
+        background: #e4e9fb;
+        border-radius: 999px;
         overflow: hidden;
     }
 
     .time-meter span {
         display: block;
         height: 100%;
+        border-radius: 999px;
     }
 
     .time-empty {
@@ -415,6 +418,7 @@ const json = JSON.stringify({ entries, colors: COLORS, people: AUTHORS }).replac
         background: var(--color-cream);
         color: var(--color-ink);
         border: 0;
+        border-radius: 1.25rem;
     }
 
     @media (min-width: 40rem) {

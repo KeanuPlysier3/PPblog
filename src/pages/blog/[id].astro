@@ -39,7 +39,7 @@ const category = post.data.category;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         text-decoration: none;
-        border-bottom: 2px solid var(--color-orange);
+        border-bottom: 2px solid var(--color-pink);
     }
 
     .post-head {
@@ -64,8 +64,8 @@ const category = post.data.category;
     }
 
     .tag--development {
-        background: var(--color-orange);
-        color: var(--color-ink);
+        background: var(--color-white);
+        color: var(--color-blue);
     }
 
     .tag--feedback {
@@ -87,6 +87,7 @@ const category = post.data.category;
 
     /* The reading part: cream sheet with dark blue text, comfortable line length. */
     .prose {
+        border-radius: 1.25rem;
         background: var(--color-cream);
         color: var(--color-ink);
         padding: var(--space-2) var(--space-1);
@@ -150,19 +151,19 @@ const category = post.data.category;
     .prose :global(img) {
         margin-block: var(--space-1);
         width: 100%;
-        border: var(--border) solid var(--color-blue);
+        border-radius: 0.75rem;
     }
 
     .prose :global(blockquote) {
         padding: var(--space-0-50) var(--space-1);
-        border-left: 6px solid var(--color-orange);
-        background: var(--color-white);
+        border-left: 6px solid var(--color-pink);
+        background: #eef2ff;
     }
 
     .prose :global(code) {
         font-size: 0.9em;
         padding: 0.1em 0.35em;
-        background: var(--color-white);
+        background: #eef2ff;
     }
 
     .prose :global(pre) {
