@@ -1,0 +1,203 @@
+---
+import Base from "../../layouts/baseLayout.astro";
+import { getCollection, render } from "astro:content";
+
+export async function getStaticPaths() {
+    const posts = await getCollection("blog");
+    return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const base = import.meta.env.BASE_URL;
+const category = post.data.category;
+---
+
+<Base pageTitle={post.data.title}>
+    <a class="back" href={base}>← All posts</a>
+
+    <header class="post-head">
+        <p class="post-meta">
+            <span class={`tag tag--${category.toLowerCase()}`}>{category}</span>
+            <span>{post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</span>
+        </p>
+        <h1 class="post-title">{post.data.title}</h1>
+        <p class="post-lede">{post.data.description}</p>
+    </header>
+
+    <article class="prose">
+        <Content />
+    </article>
+</Base>
+
+<style>
+    .back {
+        display: inline-block;
+        margin-top: var(--space-2);
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-decoration: none;
+        border-bottom: 2px solid var(--color-orange);
+    }
+
+    .post-head {
+        margin-block: var(--space-2);
+    }
+
+    .post-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-1);
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .tag {
+        padding: 0.15rem 0.5rem;
+        background: var(--color-cream);
+        color: var(--color-ink);
+    }
+
+    .tag--development {
+        background: var(--color-orange);
+        color: var(--color-ink);
+    }
+
+    .tag--feedback {
+        background: var(--color-pink);
+        color: var(--color-white);
+    }
+
+    .post-title {
+        font-size: var(--font-size-xxl);
+        margin-block: var(--space-1);
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
+    .post-lede {
+        max-width: 42rem;
+        font-size: var(--font-size-lg);
+    }
+
+    /* The reading part: cream sheet with dark blue text, comfortable line length. */
+    .prose {
+        background: var(--color-cream);
+        color: var(--color-ink);
+        padding: var(--space-2) var(--space-1);
+        font-size: 1.0625rem;
+        line-height: 1.7;
+    }
+
+    @media (min-width: 48rem) {
+        .prose {
+            padding: var(--space-3) max(var(--space-3), calc((100% - 44rem) / 2));
+        }
+    }
+
+    .prose :global(p),
+    .prose :global(ul),
+    .prose :global(ol),
+    .prose :global(pre),
+    .prose :global(blockquote),
+    .prose :global(table) {
+        margin-bottom: var(--space-1);
+    }
+
+    .prose :global(ul),
+    .prose :global(ol) {
+        padding-left: var(--space-2);
+    }
+
+    .prose :global(li::marker) {
+        color: var(--color-pink);
+        font-weight: 700;
+    }
+
+    .prose :global(h2) {
+        font-size: var(--font-size-xl);
+        color: var(--color-blue);
+        margin-block: var(--space-2) var(--space-0-50);
+    }
+
+    .prose :global(h3) {
+        font-size: var(--font-size-lg);
+        color: var(--color-blue);
+        margin-block: var(--space-1) var(--space-0-50);
+    }
+
+    .prose :global(> :first-child) {
+        margin-top: 0;
+    }
+
+    .prose :global(a) {
+        color: var(--color-blue);
+        text-decoration: underline;
+        text-decoration-color: var(--color-pink);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 3px;
+    }
+
+    .prose :global(strong) {
+        font-weight: 800;
+    }
+
+    .prose :global(img) {
+        margin-block: var(--space-1);
+        width: 100%;
+        border: var(--border) solid var(--color-blue);
+    }
+
+    .prose :global(blockquote) {
+        padding: var(--space-0-50) var(--space-1);
+        border-left: 6px solid var(--color-orange);
+        background: var(--color-white);
+    }
+
+    .prose :global(code) {
+        font-size: 0.9em;
+        padding: 0.1em 0.35em;
+        background: var(--color-white);
+    }
+
+    .prose :global(pre) {
+        padding: var(--space-1);
+        overflow-x: auto;
+        background: var(--color-ink) !important;
+        color: var(--color-cream);
+    }
+
+    .prose :global(pre code) {
+        padding: 0;
+        background: none;
+    }
+
+    .prose :global(table) {
+        display: block;
+        overflow-x: auto;
+        border-collapse: collapse;
+    }
+
+    .prose :global(th),
+    .prose :global(td) {
+        padding: 0.4rem 0.75rem;
+        border: 2px solid var(--color-blue);
+        text-align: left;
+    }
+
+    .prose :global(th) {
+        background: var(--color-blue);
+        color: var(--color-white);
+    }
+
+    .prose :global(hr) {
+        border: 0;
+        border-top: var(--border) solid var(--color-blue);
+        margin-block: var(--space-2);
+    }
+</style>

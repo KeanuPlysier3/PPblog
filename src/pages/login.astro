@@ -1,0 +1,110 @@
+---
+import Base from "../layouts/baseLayout.astro";
+import { AUTHORS } from "../content.config";
+import { getPasswordHash } from "../lib/users";
+
+const hash = getPasswordHash();
+// One-person blog: logging in as a member always means Keanu.
+const owner = AUTHORS[0];
+---
+
+<Base pageTitle="Log in" public>
+    <section class="login-hero">
+        <div class="login-corners">
+            <p>Passion project<br />Devine, Howest</p>
+            <p class="login-right">Keanu Plysier</p>
+        </div>
+        <h1 class="login-title">HEAD<span class="accent-pink">2</span>HEAD</h1>
+        <p class="login-sub">Dev diary</p>
+    </section>
+
+    <form class="login sheet" id="login-form" data-hash={hash} data-owner={owner}>
+        <span class="kicker">Log in as {owner}</span>
+        <div class="field">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">Log in</button>
+            <button class="btn btn--ghost" type="button" id="teacher">Continue as teacher</button>
+        </div>
+        <p class="message" id="message" role="alert" hidden></p>
+    </form>
+</Base>
+
+<script>
+    import { setSession } from "../lib/session";
+
+    const form = document.querySelector<HTMLFormElement>("#login-form")!;
+    const message = document.querySelector<HTMLElement>("#message")!;
+    const expected = form.dataset.hash ?? "";
+    const owner = form.dataset.owner ?? "Keanu";
+    const home = document.body.dataset.base ?? "/";
+
+    async function sha256(text: string) {
+        const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+        return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const hash = await sha256(String(new FormData(form).get("password")));
+        if (expected && expected === hash) {
+            setSession({ role: "member", name: owner });
+            location.href = home;
+        } else {
+            message.textContent = "Wrong password.";
+            message.dataset.error = "true";
+            message.hidden = false;
+        }
+    });
+
+    document.querySelector("#teacher")!.addEventListener("click", () => {
+        setSession({ role: "teacher", name: "Teacher" });
+        location.href = home;
+    });
+</script>
+
+<style>
+    .login-hero {
+        padding-top: var(--space-2);
+    }
+
+    .login-corners {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-1);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .login-right {
+        text-align: right;
+    }
+
+    .login-title {
+        font-size: clamp(3.5rem, 0.5rem + 15vw, 15rem);
+        line-height: 0.85;
+        margin-top: var(--space-2);
+        white-space: nowrap;
+    }
+
+    .login-sub {
+        font-family: var(--font-display);
+        font-size: var(--font-size-xl);
+        text-transform: uppercase;
+        color: var(--color-orange);
+        margin-bottom: var(--space-2);
+    }
+
+    .login {
+        margin-inline: 0;
+        width: min(100%, 30rem);
+    }
+
+    .login .kicker {
+        margin-bottom: var(--space-1);
+        color: var(--color-pink);
+    }
+</style>

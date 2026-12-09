@@ -1,0 +1,250 @@
+---
+import Base from "../layouts/baseLayout.astro";
+import { getCollection } from "astro:content";
+import { CATEGORIES } from "../content.config";
+import TimeTracker from "../components/TimeTracker.astro";
+
+const posts = (await getCollection("blog")).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const base = import.meta.env.BASE_URL;
+const total = posts.length;
+---
+
+<Base pageTitle="Progress">
+    <section class="hero">
+        <div class="hero_corners">
+            <p>Passion project<br />Devine, Howest</p>
+            <p class="hero_right">Keanu Plysier<br />A goofy 1v1 browser shooter</p>
+        </div>
+        <h1 class="hero_title">Dev <span class="accent-pink">diary.</span></h1>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Filter by category">
+        <button class="tab" type="button" role="tab" data-filter="ALL" aria-selected="true">All</button>
+        {CATEGORIES.map((c) => <button class="tab" type="button" role="tab" data-filter={c} aria-selected="false">{c}</button>)}
+        <button class="tab" type="button" role="tab" data-filter="TIME" aria-selected="false">Time</button>
+    </div>
+
+    <TimeTracker />
+
+    <ul class="posts">
+        {posts.map((post, i) => (
+            <li class="post" data-category={post.data.category}>
+                <a href={`${base}blog/${post.id}`}>
+                    <span class="post_top">
+                        <span class={`tag tag--${post.data.category.toLowerCase()}`}>{post.data.category}</span>
+                        <span class="post_date">{post.data.date.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>
+                        <span class="post_no">{String(total - i).padStart(2, "0")}</span>
+                    </span>
+                    <h2 class="post_title">{post.data.title}</h2>
+                    <p class="post_desc">{post.data.description}</p>
+                    <span class="post_read">Read →</span>
+                </a>
+            </li>
+        ))}
+    </ul>
+    <p class="empty hidden" id="empty">Nothing here yet.</p>
+</Base>
+
+<script>
+    const tabs = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const posts = document.querySelectorAll<HTMLElement>(".post");
+    const list = document.querySelector<HTMLElement>(".posts")!;
+    const empty = document.querySelector("#empty")!;
+    const timePanel = document.querySelector("#time-panel")!;
+
+    function select(filter: string) {
+        const isTime = filter === "TIME";
+        let visible = 0;
+        posts.forEach((post) => {
+            const show = filter === "ALL" || post.dataset.category === filter;
+            post.classList.toggle("hidden", !show);
+            // The newest visible post gets the big card.
+            post.classList.toggle("post--lead", show && visible === 0);
+            if (show) visible++;
+        });
+        tabs.forEach((tab) => tab.setAttribute("aria-selected", String(tab.dataset.filter === filter)));
+        list.classList.toggle("hidden", isTime);
+        timePanel.classList.toggle("hidden", !isTime);
+        empty.classList.toggle("hidden", isTime || visible > 0);
+        // Lets the TIME tab be bookmarked or linked as /#time
+        history.replaceState(null, "", isTime ? "#time" : location.pathname + location.search);
+    }
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => select(tab.dataset.filter!)));
+    select(location.hash === "#time" ? "TIME" : "ALL");
+</script>
+
+<style>
+    .hero {
+        padding-top: var(--space-2);
+    }
+
+    .hero_corners {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-1);
+        font-size: var(--font-size-sm);
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .hero_right {
+        text-align: right;
+    }
+
+    .hero_title {
+        font-size: var(--font-size-mega);
+        line-height: 0.85;
+        margin-block: var(--space-1) var(--space-2);
+        white-space: nowrap;
+    }
+
+    .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0;
+        margin-bottom: var(--space-2);
+        border-top: var(--border) solid var(--color-cream);
+        border-bottom: var(--border) solid var(--color-cream);
+    }
+
+    .tab {
+        font-family: var(--font-display);
+        font-size: clamp(1.2rem, 1rem + 1vw, 1.75rem);
+        text-transform: uppercase;
+        line-height: 1;
+        color: var(--color-white);
+        background: none;
+        border: 0;
+        padding: 0.8rem 1rem;
+        cursor: pointer;
+        transition: background-color 0.15s, color 0.15s;
+    }
+
+    .tab:hover {
+        color: var(--color-orange);
+    }
+
+    .tab[aria-selected="true"] {
+        background: var(--color-cream);
+        color: var(--color-blue);
+    }
+
+    .posts {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-1);
+        list-style: none;
+        padding: 0;
+    }
+
+    @media (min-width: 48rem) {
+        .posts {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--space-2) var(--space-1);
+        }
+
+        .post--lead {
+            grid-column: 1 / -1;
+        }
+
+        .post--lead .post_title {
+            font-size: var(--font-size-xxl);
+        }
+
+        .post--lead .post_desc {
+            max-width: 40rem;
+            font-size: var(--font-size-lg);
+        }
+    }
+
+    .post a {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-0-50);
+        height: 100%;
+        padding: var(--space-1) var(--space-1) var(--space-1);
+        background: var(--color-cream);
+        color: var(--color-ink);
+        text-decoration: none;
+        box-shadow: 0 0 0 transparent;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    @media (min-width: 40rem) {
+        .post a {
+            padding: var(--space-2);
+        }
+    }
+
+    .post a:hover,
+    .post a:focus-visible {
+        transform: translate(-6px, -6px);
+        box-shadow: 6px 6px 0 var(--color-pink);
+    }
+
+    .post_top {
+        display: flex;
+        align-items: center;
+        gap: var(--space-0-50) var(--space-1);
+        flex-wrap: wrap;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+
+    .tag {
+        padding: 0.15rem 0.5rem;
+        color: var(--color-white);
+        background: var(--color-blue);
+    }
+
+    .tag--development {
+        background: var(--color-orange);
+        color: var(--color-ink);
+    }
+
+    .tag--feedback {
+        background: var(--color-pink);
+    }
+
+    .post_no {
+        margin-left: auto;
+        font-family: var(--font-display);
+        font-size: 1.5rem;
+        letter-spacing: 0;
+        color: var(--color-blue);
+        line-height: 1;
+    }
+
+    .post_title {
+        font-size: var(--font-size-xl);
+        color: var(--color-blue);
+        margin-top: var(--space-0-50);
+        text-wrap: balance;
+    }
+
+    .post_desc {
+        color: var(--color-ink);
+    }
+
+    .post_read {
+        margin-top: auto;
+        padding-top: var(--space-0-50);
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--color-pink);
+    }
+
+    .empty {
+        font-family: var(--font-display);
+        font-size: var(--font-size-xl);
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+</style>

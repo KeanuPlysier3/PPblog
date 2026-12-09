@@ -1,0 +1,328 @@
+/* Look: the head2head pitch deck. Cobalt blue + cream, Anton for big display type, pink/orange accents. */
+
+:root {
+    --font-display: "Anton", "Impact", "Arial Narrow", sans-serif;
+    --font-body: "Archivo", system-ui, sans-serif;
+
+    --font-size-sm: 0.875rem;
+    --font-size-base: 1rem;
+    --font-size-lg: clamp(1.1rem, 1rem + 0.5vw, 1.3rem);
+    --font-size-xl: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+    --font-size-xxl: clamp(2.6rem, 1.6rem + 4.5vw, 5rem);
+    --font-size-mega: clamp(4rem, 1rem + 14vw, 14rem);
+
+    --color-blue: #1d47e0;
+    --color-blue-deep: #1638b8;
+    --color-cream: #fff4e0;
+    --color-white: #ffffff;
+    --color-pink: #ff3d8b;
+    --color-orange: #ff7a1a;
+    --color-ink: #0f2a8c; /* dark blue text on cream */
+    --color-muted: #8fa6f5; /* quiet text on blue */
+    --color-danger: #ff3d8b;
+
+    --space-0-50: 0.5rem;
+    --space-1: 1rem;
+    --space-2: 2rem;
+    --space-3: 3rem;
+    --space-4: 5rem;
+
+    --border: 3px;
+}
+
+html {
+    color-scheme: light;
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--color-blue);
+    color: var(--color-white);
+    font-family: var(--font-body);
+    font-size: var(--font-size-base);
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+a {
+    color: inherit;
+}
+
+.container {
+    width: min(100% - 2rem, 72rem);
+    margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+    .container {
+        width: min(100% - 4rem, 72rem);
+    }
+}
+
+main.container {
+    padding-bottom: var(--space-4);
+}
+
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.92;
+}
+
+/* Small uppercase kicker above big titles, like "WHO IT IS FOR" on the slides. */
+.kicker {
+    display: block;
+    font-weight: 700;
+    font-size: var(--font-size-sm);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.page-title {
+    font-size: var(--font-size-xxl);
+    margin-block: var(--space-3) var(--space-2);
+    text-wrap: balance;
+}
+
+.accent-pink {
+    color: var(--color-pink);
+}
+
+.accent-orange {
+    color: var(--color-orange);
+}
+
+/* Rectangular buttons, no pills. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-size: var(--font-size-sm);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    border: var(--border) solid var(--color-cream);
+    border-radius: 0;
+    padding: 0.6rem 1.1rem;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s, transform 0.15s;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    background-color: var(--color-pink);
+    border-color: var(--color-pink);
+    color: var(--color-white);
+}
+
+.btn--hot {
+    background-color: var(--color-orange);
+    border-color: var(--color-orange);
+    color: var(--color-ink);
+}
+
+.btn--ghost {
+    background: transparent;
+    color: var(--color-white);
+    border-color: var(--color-white);
+}
+
+.btn--ghost:hover,
+.btn--ghost:focus-visible {
+    background-color: var(--color-cream);
+    border-color: var(--color-cream);
+    color: var(--color-ink);
+}
+
+.btn--small {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+}
+
+:focus-visible {
+    outline: 3px solid var(--color-orange);
+    outline-offset: 2px;
+}
+
+/* ---------- forms: cream sheet with blue type ---------- */
+
+form {
+    width: min(100%, 40rem);
+    margin-inline: auto;
+}
+
+.sheet {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    padding: var(--space-2) var(--space-1);
+}
+
+@media (min-width: 40rem) {
+    .sheet {
+        padding: var(--space-3) var(--space-2);
+    }
+}
+
+.field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: var(--space-1);
+}
+
+.field label {
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+}
+
+.field input,
+.field select,
+.field textarea {
+    font: inherit;
+    padding: 0.75rem var(--space-1);
+    border-radius: 0;
+    border: var(--border) solid var(--color-ink);
+    background-color: var(--color-white);
+    color: var(--color-ink);
+    width: 100%;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+    color: #7d8cc4;
+}
+
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
+    outline: 3px solid var(--color-pink);
+    outline-offset: 0;
+}
+
+.field select {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230f2a8c' stroke-width='2.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+}
+
+.field input[type="number"] {
+    font-variant-numeric: tabular-nums;
+}
+
+.field input[type="file"] {
+    background: transparent;
+    border-style: dashed;
+}
+
+.field input[type="file"]::file-selector-button {
+    font: inherit;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    margin-right: var(--space-1);
+    padding: 0.4rem 0.9rem;
+    color: var(--color-cream);
+    background: var(--color-blue);
+    border: 0;
+    border-radius: 0;
+    cursor: pointer;
+}
+
+.field textarea {
+    min-height: 18rem;
+    resize: vertical;
+}
+
+.field_head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-0-50);
+}
+
+.field-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--space-1);
+}
+
+@media (max-width: 24rem) {
+    .field-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.hint {
+    margin: calc(var(--space-0-50) * -1) 0 var(--space-1);
+    color: #5a6aa8;
+    font-size: var(--font-size-sm);
+}
+
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-0-50);
+    margin-top: var(--space-1);
+}
+
+/* Buttons sitting on a cream sheet: blue instead of cream. */
+.sheet .btn {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+}
+
+.sheet .btn:hover,
+.sheet .btn:focus-visible {
+    background: var(--color-pink);
+    border-color: var(--color-pink);
+}
+
+.sheet .btn--ghost {
+    background: transparent;
+    color: var(--color-blue);
+}
+
+.sheet .btn--ghost:hover,
+.sheet .btn--ghost:focus-visible {
+    background: var(--color-blue);
+    border-color: var(--color-blue);
+    color: var(--color-white);
+}
+
+.message {
+    margin-top: var(--space-1);
+    font-weight: 700;
+}
+
+.message[data-error="true"] {
+    color: var(--color-white);
+    background-color: var(--color-danger);
+    padding: var(--space-0-50) var(--space-1);
+}
+
+.hidden {
+    display: none !important;
+}
+
+@media (max-width: 40rem) {
+    .form-actions .btn {
+        flex: 1;
+    }
+}

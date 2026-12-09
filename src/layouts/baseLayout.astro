@@ -1,0 +1,128 @@
+---
+import "../styles/reset.css";
+import "../styles/global.css";
+
+const { pageTitle, public: isPublic = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const figjamUrl = "https://www.figma.com/board/ZEEQ1CtY8g27wNiRjtyYqW/Passion-Project";
+const repoUrl = "https://github.com/KeanuPlysier3/head2head-game";
+---
+
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#1d47e0" />
+        <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&display=swap"
+        />
+        <title>{pageTitle} · head2head dev diary</title>
+    </head>
+    <body data-base={base} data-public={isPublic ? "true" : "false"}>
+        <header class="topbar" data-auth-only>
+            <div class="topbar_inner container">
+                <a class="topbar_brand" href={base} aria-label="head2head dev diary, home">
+                    <span class="topbar_logo">HEAD<span class="accent-pink">2</span>HEAD</span>
+                    <span class="topbar_sub">Dev diary</span>
+                </a>
+                <nav class="topbar_nav" aria-label="Main">
+                    <a class="topbar_link" href={figjamUrl} target="_blank" rel="noopener noreferrer">FigJam ↗</a>
+                    <a class="topbar_link" href={repoUrl} target="_blank" rel="noopener noreferrer">Repo ↗</a>
+                    <span class="topbar_user" data-user></span>
+                    <button class="topbar_link" type="button" data-logout>Log out</button>
+                    <a class="btn btn--hot hidden" data-member-only href={`${base}new`}>+ New post</a>
+                </nav>
+            </div>
+        </header>
+        <main class="container">
+            <slot />
+        </main>
+        <script src="../lib/session.ts"></script>
+    </body>
+</html>
+
+<style>
+    .topbar {
+        border-bottom: var(--border) solid var(--color-cream);
+    }
+
+    .topbar_inner {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-0-50) var(--space-1);
+        padding-block: var(--space-1);
+    }
+
+    .topbar_brand {
+        display: flex;
+        align-items: baseline;
+        gap: 0.6rem;
+        text-decoration: none;
+    }
+
+    .topbar_logo {
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 1.2rem + 1.5vw, 2.2rem);
+        line-height: 1;
+    }
+
+    .topbar_sub {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    .topbar_nav {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-0-50) var(--space-1);
+    }
+
+    .topbar_link {
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        background: none;
+        border: 0;
+        padding: 0.25rem 0;
+        color: var(--color-white);
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+    }
+
+    .topbar_link:hover,
+    .topbar_link:focus-visible {
+        border-bottom-color: var(--color-orange);
+    }
+
+    .topbar_user {
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+    }
+
+    @media (max-width: 40rem) {
+        .topbar_nav {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .topbar_nav .btn {
+            width: 100%;
+        }
+    }
+</style>
